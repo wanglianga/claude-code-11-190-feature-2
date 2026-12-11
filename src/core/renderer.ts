@@ -193,7 +193,7 @@ export class Renderer {
   private loseExt: WEBGL_lose_context | null = null;
   private resources: { home: MeshContainer; detail?: MeshContainer } | undefined;
 
-  constructor(public canvas: HTMLCanvasElement) {
+  constructor(public canvas: HTMLCanvasElement, private maxBufferEdge = 0) {
     const gl = canvas.getContext("webgl2", {
       antialias: true,
       alpha: false,
@@ -369,8 +369,19 @@ export class Renderer {
     if (!home) return false;
 
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const width = Math.max(1, Math.round(this.canvas.clientWidth * dpr));
-    const height = Math.max(1, Math.round(this.canvas.clientHeight * dpr));
+    let width = Math.max(1, Math.round(this.canvas.clientWidth * dpr));
+    let height = Math.max(1, Math.round(this.canvas.clientHeight * dpr));
+    // Cap the backing store for the projector page: software GL (SwiftShader
+    // in CI) cost scales with pixel count, and the 4K landscape canvas would
+    // otherwise starve the cast/ack message path under dual-page contention.
+    if (this.maxBufferEdge > 0) {
+      const longest = Math.max(width, height);
+      if (longest > this.maxBufferEdge) {
+        const scale = this.maxBufferEdge / longest;
+        width = Math.max(1, Math.round(width * scale));
+        height = Math.max(1, Math.round(height * scale));
+      }
+    }
     if (this.canvas.width !== width || this.canvas.height !== height) {
       this.canvas.width = width;
       this.canvas.height = height;

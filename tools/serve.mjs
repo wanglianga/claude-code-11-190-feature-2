@@ -47,11 +47,15 @@ function delayFor(name) {
 const COMPRESSIBLE = new Set([".html", ".js", ".css", ".json", ".bin", ".svg"]);
 const gzipCache = new Map();
 
-function gz(file) {
-  if (gzipCache.has(file)) return gzipCache.get(file);
+function gz(file, stat) {
+  // Validate against mtime/size: a rebuild overwrites index.html and the
+  // hashed bundle names change, so a path-only cache would serve the previous
+  // build's compressed bytes until the host process restarts.
+  const hit = gzipCache.get(file);
+  if (hit && hit.mtimeMs === stat.mtimeMs && hit.size === stat.size) return hit.body;
   const raw = fs.readFileSync(file);
   const packed = zlib.gzipSync(raw, { level: 9 });
-  gzipCache.set(file, packed);
+  gzipCache.set(file, { body: packed, mtimeMs: stat.mtimeMs, size: stat.size });
   return packed;
 }
 
@@ -73,7 +77,7 @@ const server = http.createServer((req, res) => {
     const go = () => {
       const acceptsGzip = String(req.headers["accept-encoding"] ?? "").includes("gzip");
       const compress = acceptsGzip && COMPRESSIBLE.has(ext);
-      const body = compress ? gz(file) : null;
+      const body = compress ? gz(file, stat) : null;
       const headers = {
         "Content-Type": MIME[ext] ?? "application/octet-stream",
         "Content-Length": body ? body.byteLength : stat.size,

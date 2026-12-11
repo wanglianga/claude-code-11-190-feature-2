@@ -3,7 +3,7 @@
     {
       "name": "首帧 < 1.5s（5 Mbps / 100 ms，从导航开始）",
       "ok": true,
-      "detail": "704 ms"
+      "detail": "1011 ms"
     },
     {
       "name": "另一台泵未被请求",
@@ -28,7 +28,7 @@
     {
       "name": "首圈时长已记录",
       "ok": true,
-      "detail": "15.02 s after boot"
+      "detail": "12.39 s after boot"
     },
     {
       "name": "首圈已收叶轮资料（A）",
@@ -38,7 +38,7 @@
     {
       "name": "开罩后朝向保持",
       "ok": true,
-      "detail": "angle 5.525 vs 5.525"
+      "detail": "angle 5.152 vs 5.152"
     },
     {
       "name": "开罩后部件属于当前步骤",
@@ -68,7 +68,7 @@
     {
       "name": "关罩后仍可旋转",
       "ok": true,
-      "detail": "delta -2.634 rad"
+      "detail": "delta -2.764 rad"
     },
     {
       "name": "回看内部无新增资源",
@@ -137,14 +137,14 @@
     {
       "name": "上下文丢失期间停止绘制",
       "ok": true,
-      "detail": "245 → 245"
+      "detail": "214 → 214"
     },
     {
       "name": "上下文恢复后继续绘制并保持身份",
       "ok": true,
-      "detail": "245 → 283, B"
+      "detail": "214 → 258, B"
     }
   ],
   "failures": 0,
-  "generatedAt": "2026-12-11T00:13:16.282Z"
+  "generatedAt": "2026-12-11T04:35:50.477Z"
 }

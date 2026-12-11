@@ -9,7 +9,8 @@
     "bake": "node tools/bake-assets.mjs",
     "start": "node tools/serve.mjs",
     "typecheck": "tsc --noEmit",
-    "verify": "node tests/verify.mjs"
+    "verify": "node tests/verify.mjs",
+    "verify:dual": "node tests/verify-dual.mjs"
   },
   "dependencies": {
     "@vitejs/plugin-react": "4.4.1",

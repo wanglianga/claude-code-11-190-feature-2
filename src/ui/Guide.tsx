@@ -5,6 +5,8 @@ interface Props {
   exhibit: Exhibit | undefined;
   view: ViewSnapshot;
   busy: boolean;
+  /** When true the newest cast is not yet confirmed: hide the operator hint. */
+  hintLocked: boolean;
   onStep(step: 0 | 1 | 2): void;
   onSelectPump(id: "A" | "B"): void;
   onNudge(delta: number): void;
@@ -16,9 +18,8 @@ const STEPS = [
   { step: 2 as const, key: "study", short: "查看叶轮" },
 ];
 
-export function Guide({ exhibit, view, busy, onStep, onSelectPump, onNudge }: Props) {
+export function Guide({ exhibit, view, busy, hintLocked, onStep, onSelectPump, onNudge }: Props) {
   const [modelEcho, setModelEcho] = useState<string>();
-
 
   useEffect(() => {
     if (view.displayed.model) {
@@ -75,9 +76,19 @@ export function Guide({ exhibit, view, busy, onStep, onSelectPump, onNudge }: Pr
       <div className="turn-row">
         <button type="button" className="rotate" data-testid="nudge-left" aria-label="向左转"
           onClick={() => onNudge(-Math.PI / 6)}>⟲</button>
-        <div className="hint" data-testid="hint">
-          <b>{step < 3 ? exhibit.steps[step].hint : ""}</b>
-          <small>拖动模型旋转 · 方向键或两侧按钮微调</small>
+        <div className={`hint ${hintLocked ? "is-locked" : "is-live"}`} data-testid="hint"
+          data-locked={hintLocked ? "true" : "false"}>
+          {hintLocked ? (
+            <>
+              <b className="hint-wait">等待观众屏上屏确认…</b>
+              <small>临时选择只在平板可见，确认后才亮出讲解提示</small>
+            </>
+          ) : (
+            <>
+              <b>{step < 3 ? exhibit.steps[step].hint : ""}</b>
+              <small>已上屏 · 可按此提示讲解（拖动模型旋转 · 方向键或两侧按钮微调）</small>
+            </>
+          )}
         </div>
         <button type="button" className="rotate" data-testid="nudge-right" aria-label="向右转"
           onClick={() => onNudge(Math.PI / 6)}>⟳</button>
